@@ -1,0 +1,53 @@
+:root{--fondo:#160a2e;--panel:#241345;--borde:#4a2f80;--texto:#f3eefc;--suave:#bfb0dd;--lila:#a96bf0;--morado:#7d2fd0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--fondo);color:var(--texto)}
+a{color:var(--lila)}
+header{position:sticky;top:0;z-index:5;background:#1b0c37ee;border-bottom:1px solid var(--borde);padding:12px 32px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
+.sello{background:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;box-shadow:0 0 18px #a96bf080;flex:none}
+.sello img{width:82%}
+.marca strong{font-size:19px;letter-spacing:1px} .marca strong span{font-weight:300}
+.marca small{display:block;color:var(--suave);font-size:12px}
+nav{display:flex;gap:22px;flex-wrap:wrap;font-size:14px} nav a{color:var(--suave);text-decoration:none} nav a:hover{color:#fff}
+main{max-width:1180px;margin:0 auto;padding:22px}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.tarjeta,section.panel{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:16px}
+.tarjeta b{display:block;font-size:22px;margin-top:6px}
+section.panel{margin-bottom:16px;overflow-x:auto} h2{font-size:17px;margin:0 0 12px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+input,select{padding:9px 11px;border:1px solid var(--borde);border-radius:8px;min-width:0;background:#160a2e;color:var(--texto)}
+button,.boton{padding:9px 16px;border:0;border-radius:8px;background:var(--morado);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;font:inherit}
+button:hover,.boton:hover{background:#9346e6}
+.linea{background:transparent;border:1px solid var(--borde)}
+button.rojo{background:#b3261e}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--suave)} th,td{text-align:left;padding:7px;border-bottom:1px solid #ffffff14;vertical-align:middle}
+.aviso{padding:11px 14px;border-radius:8px;margin-bottom:12px;border:1px solid}
+.ok{background:#12382a;color:#b9f5d0;border-color:#2f7d57} .error{background:#43141f;color:#ffc9cf;border-color:#c0485a}
+.aqui{width:100%;margin:4px 0 0;font-size:13px}
+input.malo,select.malo{border-color:#ff6b7d;box-shadow:0 0 0 2px #ff6b7d55}
+.barra{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.barra span:first-child{width:140px;flex:none}
+.barra i{display:block;height:18px;border-radius:5px;background:linear-gradient(90deg,var(--morado),var(--lila));min-width:3px}
+.dona{width:150px;height:150px;border-radius:50%;margin-right:20px;flex:none;-webkit-mask:radial-gradient(circle,#0000 45px,#000 46px);mask:radial-gradient(circle,#0000 45px,#000 46px)}
+.fila{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.clave{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin:0 3px}
+.login{max-width:400px;margin:40px auto;text-align:center} .login form{flex-direction:column}
+.login .sello{width:96px;height:96px;margin-bottom:10px}
+.lema{color:var(--lila);font-weight:600}
+dialog{background:var(--panel);color:var(--texto);border:1px solid var(--lila);border-radius:14px;padding:22px;max-width:380px}
+dialog::backdrop{background:#0009}
+/* portada */
+.heroe{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center;max-width:1180px;margin:0 auto;padding:50px 22px}
+.heroe h1{font-size:42px;line-height:1.15;margin:16px 0} .heroe h1 span{color:var(--lila)}
+.heroe img{width:100%;-webkit-mask:radial-gradient(closest-side,#000 70%,#0000);mask:radial-gradient(closest-side,#000 70%,#0000)}
+.etiqueta{border:1px solid var(--borde);background:var(--panel);border-radius:20px;padding:6px 14px;font-size:12px;letter-spacing:1px}
+.checks{color:var(--suave);font-size:13px;margin-top:22px;display:flex;gap:18px;flex-wrap:wrap}
+.bloque{max-width:1180px;margin:0 auto;padding:30px 22px;scroll-margin-top:80px}
+.bloque h2{font-size:26px}
+.tarjeta p{color:var(--suave);line-height:1.5}
+footer{border-top:1px solid var(--borde);text-align:center;color:var(--suave);font-size:13px;padding:22px}
+@media(max-width:800px){.heroe{grid-template-columns:1fr}.heroe h1{font-size:32px}.dos{grid-template-columns:1fr}}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% macro token() %}<input type="hidden" name="token" value="{{ session.token }}">{% endmacro %}
+{% block contenido %}
+<div class="tarjetas">
+  <div class="tarjeta">Usuarios<b>{{ datos.usuarios }}</b></div>
+  <div class="tarjeta">Reservas del Banco Central<b>{{ datos.reservas|pesos }}</b></div>
+  <div class="tarjeta">Dinero en billeteras<b>{{ datos.circulante|pesos }}</b></div>
+  <div class="tarjeta">Enviado a otros bancos<b>{{ datos.externo|pesos }}</b></div>
+  <div class="tarjeta">Auditoría<b>{{ '✔ Cuadra' if datos.cuadra else '✖ Descuadre' }}</b></div>
+</div>
+<section class="panel"><h2>Filtros</h2>
+  <form method="get" action="/">
+    <select name="cliente"><option value="">Todo tipo de cliente</option>
+      {% for c in ['PERSONA','EMPRESA'] %}<option {{ 'selected' if filtro.cliente == c }}>{{ c }}</option>{% endfor %}</select>
+    <select name="categoria"><option value="">Toda transacción</option>
+      {% for c in categorias %}<option {{ 'selected' if filtro.categoria == c }}>{{ c }}</option>{% endfor %}</select>
+    <input name="minimo" placeholder="Monto mínimo" value="{{ filtro.minimo }}">
+    <input name="maximo" placeholder="Monto máximo" value="{{ filtro.maximo }}">
+    <button>Filtrar</button><a class="boton linea" href="/">Limpiar</a>
+  </form>
+</section>
+<div class="dos">
+  <section class="panel"><h2>Monto por tipo de transacción</h2>
+    {% set mayor = por_categoria|map(attribute='total')|map('int')|max if por_categoria else 1 %}
+    {% for r in por_categoria %}<div class="barra"><span>{{ r.nombre }} ({{ r.cantidad }})</span>
+      <i style="width:{{ (r.total|int / mayor * 45)|round(1) }}%"></i><span>{{ r.total|pesos }}</span></div>
+    {% else %}<p>No hay movimientos con esos filtros.</p>{% endfor %}
+  </section>
+  <section class="panel"><h2>Monto por tipo de cliente</h2>
+    {% set suma = por_cliente|map(attribute='total')|map('int')|sum %}
+    {% if suma %}
+      {% set empresa = por_cliente|selectattr('nombre','equalto','EMPRESA')|map(attribute='total')|map('int')|sum %}
+      {% set corte = (empresa / suma * 100)|round(1) %}
+      <div class="fila"><div class="dona" style="background:conic-gradient(#a96bf0 0 {{ corte }}%, #e8dcfb {{ corte }}% 100%)"></div>
+        <div>{% for r in por_cliente %}<p><span class="clave" style="background:{{ '#a96bf0' if r.nombre == 'EMPRESA' else '#e8dcfb' }}"></span>{{ r.nombre }}: {{ r.total|pesos }} ({{ (r.total|int / suma * 100)|round(1) }} %)</p>{% endfor %}</div></div>
+    {% else %}<p>No hay movimientos con esos filtros.</p>{% endif %}
+  </section>
+</div>
+<section class="panel"><h2>Crear usuario o empresa</h2>
+  <form method="post" action="/accion/crear">{{ token() }}
+    <input name="nombre" placeholder="Nombre"><input name="email" placeholder="Correo">
+    <input name="pin" type="password" placeholder="PIN (4 dígitos)"><input name="nit" placeholder="NIT (solo empresa)">
+    <button>Crear</button></form>
+</section>
+<section class="panel"><h2>Usuarios: {{ encontrados }} encontrados (se muestran hasta 20) · Exportar: <a href="/exportar/csv">CSV</a> | <a href="/exportar/json">JSON</a></h2>
+  <form method="get" action="/">{% for k, v in filtro.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}<input name="buscar" value="{{ buscar }}" placeholder="Buscar por nombre o correo"><button>Buscar</button></form>
+  <table><tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Saldo</th><th>Recargar</th><th></th></tr>
+  {% for u in usuarios %}<tr><td>{{ u.id_usuario }}</td>
+    <td><form method="post" action="/accion/editar">{{ token() }}<input type="hidden" name="id" value="{{ u.id_usuario }}"><input name="nombre" value="{{ u.nombre }}"><button>Guardar</button></form></td>
+    <td>{{ u.email }}</td><td>{{ u.tipo }}</td><td>{{ u.saldo|pesos }}</td>
+    <td><form method="post" action="/accion/recargar" data-confirmar="¿Confirmas la recarga?">{{ token() }}<input type="hidden" name="id" value="{{ u.id_usuario }}"><input name="monto" size="8" placeholder="Monto"><button>+</button></form></td>
+    <td>{% if u.rol != 'ADMIN' %}<form method="post" action="/accion/eliminar" data-confirmar="¿Eliminar este usuario y todos sus datos?">{{ token() }}<input type="hidden" name="id" value="{{ u.id_usuario }}"><button class="rojo">Eliminar</button></form>{% endif %}</td></tr>
+  {% endfor %}</table>
+</section>
+<div class="dos">
+  <section class="panel"><h2>Carga masiva (opcional)</h2>
+    <p>CSV con nombre, email, nit, saldo_inicial. Sin archivo genera 1000 clientes ficticios.</p>
+    <form method="post" action="/accion/masiva" data-confirmar="¿Iniciar la carga masiva? Puede tardar unos segundos." enctype="multipart/form-data">{{ token() }}<input type="file" name="archivo" accept=".csv"><button>Cargar</button></form>
+  </section>
+  <section class="panel"><h2>Banco Central y lotes</h2>
+    <form method="post" action="/accion/emitir" data-confirmar="¿Confirmas la emisión de moneda nueva?">{{ token() }}<input name="monto" placeholder="Cantidad a emitir"><button>Emitir moneda</button></form><br>
+    <form method="post" action="/accion/lote">{{ token() }}<button>Procesar Transacciones.txt</button></form>
+  </section>
+</div>
+{% if lote %}<section class="panel"><h2>Resultado del archivo (TXT → objetos → JSON → objetos)</h2>
+  <p>Monto total: <b>{{ lote.monto_total|pesos }}</b> · Impacto total: <b>{{ lote.impacto_total|pesos }}</b></p>
+  <table><tr><th>ID</th><th>Tipo</th><th>Monto</th><th>Impacto</th></tr>
+  {% for t in lote.filas %}<tr><td>{{ t.id }}</td><td>{{ t.tipo }}</td><td>{{ t.monto|pesos }}</td><td>{{ t.impacto|pesos }}</td></tr>{% endfor %}</table>
+  {% for e in lote.errores %}<div class="aviso error">{{ e }}</div>{% endfor %}
+</section>{% endif %}
+<section class="panel"><h2>Movimientos filtrados (últimos 25) · <a href="/api/movimientos" target="_blank">ver en JSON</a></h2>
+  <table><tr><th>Usuario</th><th>Cliente</th><th>Transacción</th><th>Tipo</th><th>Monto</th><th>Comisión</th><th>Detalle</th><th>Fecha</th></tr>
+  {% for m in movimientos %}<tr><td>{{ m.nombre }}</td><td>{{ m.cliente }}</td><td>{{ m.categoria }}</td><td>{{ m.tipo }}</td><td>{{ m.monto|pesos }}</td><td>{{ m.comision|pesos }}</td><td>{{ m.detalle }}</td><td>{{ m.fecha }}</td></tr>
+  {% else %}<tr><td colspan="8">No hay movimientos con esos filtros.</td></tr>{% endfor %}</table>
+</section>
+{% endblock %}

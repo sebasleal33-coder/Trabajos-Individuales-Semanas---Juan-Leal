@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+datos/*.db
+datos/reporte_*
+datos/clientes_masivos.csv

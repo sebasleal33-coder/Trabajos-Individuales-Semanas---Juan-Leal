@@ -1,0 +1,26 @@
+nombre,email,nit,saldo_inicial
+Luis Zapata,cliente1@demo.co,,1039000
+Valentina Pérez,cliente2@demo.co,,1820000
+Carlos Vélez,cliente3@demo.co,,1282000
+Valentina Cano,cliente4@demo.co,,1614000
+Diego Ortiz,cliente5@demo.co,,1735000
+Jorge Muñoz,cliente6@demo.co,,1548000
+Diego Muñoz,cliente7@demo.co,,501000
+Ana Vélez,cliente8@demo.co,,175000
+Luis Marín,cliente9@demo.co,,1682000
+Pérez 10 S.A.S.,cliente10@demo.co,900000010-7,33000
+Camila Muñoz,cliente11@demo.co,,1401000
+Andrés Ríos,cliente12@demo.co,,823000
+Sofía Zapata,cliente13@demo.co,,1913000
+Andrés Cano,cliente14@demo.co,,1537000
+Valentina Pérez,cliente15@demo.co,,1490000
+Andrés Pérez,cliente16@demo.co,,1151000
+Valentina Marín,cliente17@demo.co,,599000
+Mateo Restrepo,cliente18@demo.co,,1805000
+Camila Vélez,cliente19@demo.co,,642000
+Gómez 20 S.A.S.,cliente20@demo.co,900000020-5,754000
+Sin Correo,correo-malo,,50000
+Saldo Negativo,negativo@demo.co,,-2000
+Saldo Texto,texto@demo.co,,mil pesos
+,sinnombre@demo.co,,1000
+Repetido,cliente1@demo.co,,1000

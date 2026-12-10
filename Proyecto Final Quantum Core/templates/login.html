@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block contenido %}
+<section class="panel login">
+  <span class="sello"><img src="{{ url_for('static', filename='img/logo.png') }}" alt=""></span>
+  <h2>Banca en línea</h2>
+  <p class="lema">El futuro de tus finanzas, en el núcleo de la innovación.</p>
+  <form method="post" action="{{ url_for('entrar') }}" novalidate>
+    <input type="hidden" name="token" value="{{ session.token }}">
+    <input name="email" type="email" placeholder="Correo" value="{{ session.pop('correo', '') }}" autofocus>
+    <input name="pin" type="password" placeholder="PIN de 4 dígitos" maxlength="4">
+    <button>Ingresar</button>
+  </form>
+</section>
+{% endblock %}

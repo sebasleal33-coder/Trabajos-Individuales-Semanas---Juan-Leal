@@ -1,0 +1,35 @@
+digraph UML {
+  graph [rankdir=TB, nodesep=0.6, ranksep=0.9, dpi=200, fontname="DejaVu Sans", label="Quantum Core - Diagrama de clases UML", labelloc=t, fontsize=20];
+  node [shape=record, fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#F4EEFF", color="#2A1B47"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#2A1B47"];
+
+  ServicioQuantum [label="{ServicioQuantum|+ base : BaseDatos\l+ repo : Repositorio\l+ banco : BancoCentral\l|+ iniciar_sesion(email, pin) : Usuario\l+ registrar_usuario(actor, ...) : Usuario\l+ eliminar_usuario(actor, id)\l+ recargar(actor, id, monto)\l+ transferir(usuario, destino, monto) : int\l+ retirar(usuario, monto) : int\l+ transferir_a_contacto(usuario, id, monto)\l+ emitir_moneda(actor, cantidad)\l+ auditoria(actor) : dict\l}"];
+  Repositorio [label="{Repositorio|+ base : BaseDatos\l|+ crear_usuario(usuario, pin_hash)\l+ listar_usuarios(buscar) : list\l+ actualizar_nombre(id, nombre)\l+ eliminar_usuario(id)\l+ crear_contacto() / listar_contactos()\l+ actualizar_apodo() / eliminar_contacto()\l}"];
+  BancoCentral [label="{«singleton»\nBancoCentral|- _instancia : BancoCentral\l|+ obtener_instancia() : BancoCentral\l+ consultar_reservas() : int\l+ emitir_moneda(cantidad) : int\l+ enviar_a_otro_banco(monto)\l+ entregar(monto)\l+ recibir(monto)\l}"];
+  Usuario [label="{Usuario|+ id_usuario : int\l+ nombre : str\l+ email : str\l+ rol : str\l- __wallet : Wallet\l|+ consultar_saldo() : int\l+ recargar_wallet(monto)\l+ realizar_pago(monto)\l+ calcular_comision(monto) : int\l+ descripcion() : str\l+ es_admin : bool\l}"];
+  UsuarioEmpresa [label="{UsuarioEmpresa|- __nit : str\l|+ nit : str\l+ calcular_comision(monto) : int\l+ descripcion() : str\l+ generar_factura() : str\l}"];
+  Wallet [label="{Wallet|- __saldo : int\l|+ consultar_saldo() : int\l+ recargar(monto)\l+ retirar(monto)\l}"];
+  BaseDatos [label="{«abstracta»\nBaseDatos|+ conexion\l|+ transaccion()\l+ ejecutar(sql, params) : int\l+ insertar(sql, params, col) : int\l+ consultar(sql, params) : list\l+ crear_tablas()\l# _sql(consulta) : str\l}"];
+  BaseSQLite [label="{BaseSQLite||# _sql(consulta) : str\l}"];
+  BasePostgres [label="{BasePostgres||# _sql(consulta) : str\l}"];
+
+  TransaccionBase [label="{«abstracta»\nTransaccionBase|# _transaccion_id : str\l# _monto : float\l|+ es_tipo(filtro) : bool\l+ obtener_informacion() : str\l+ calcular_impacto() : float\l}"];
+  TransaccionCredito [label="{TransaccionCredito|+ calcular_impacto() : float\l}"];
+  TransaccionDebito [label="{TransaccionDebito|+ calcular_impacto() : float\l}"];
+  GestorTransacciones [label="{GestorTransacciones|+ transacciones : list\l|+ calcular_monto_total() : float\l+ filtrar_por_tipo(tipo) : list\l+ calcular_impacto_total() : float\l}"];
+  TransaccionBase -> TransaccionCredito [dir=back, arrowtail=empty, arrowsize=1.4];
+  TransaccionBase -> TransaccionDebito [dir=back, arrowtail=empty, arrowsize=1.4];
+  GestorTransacciones -> TransaccionBase [label=" agrupa", dir=back, arrowtail=odiamond, arrowsize=1.4];
+
+  // dependencias y asociaciones
+  ServicioQuantum -> Repositorio [label=" usa", arrowhead=vee];
+  ServicioQuantum -> BancoCentral [label=" usa", arrowhead=vee];
+  Repositorio -> Usuario [label=" crea / persiste", style=dashed, arrowhead=vee];
+  Repositorio -> BaseDatos [label=" usa", arrowhead=vee];
+  // herencia: triángulo vacío apuntando al padre
+  Usuario -> UsuarioEmpresa [dir=back, arrowtail=empty, arrowsize=1.4, label=" herencia"];
+  BaseDatos -> BaseSQLite [dir=back, arrowtail=empty, arrowsize=1.4];
+  BaseDatos -> BasePostgres [dir=back, arrowtail=empty, arrowsize=1.4];
+  // composición: rombo negro en el todo
+  Usuario -> Wallet [dir=back, arrowtail=diamond, arrowsize=1.4, label=" composición  1 a 1"];
+}

@@ -1,0 +1,10 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {"name": "Quantum Core (SQLite)", "type": "debugpy", "request": "launch",
+     "program": "${workspaceFolder}/main.py", "console": "integratedTerminal", "cwd": "${workspaceFolder}"},
+    {"name": "Quantum Core (PostgreSQL en Docker)", "type": "debugpy", "request": "launch",
+     "program": "${workspaceFolder}/main.py", "args": ["--motor", "postgres"],
+     "console": "integratedTerminal", "cwd": "${workspaceFolder}"}
+  ]
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quantum Core</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+<header>
+  <a class="marca" href="{{ url_for('inicio') }}">
+    <span class="sello"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo de Quantum Core"></span>
+    <span><strong>QUANTUM <span>CORE</span></strong>
+      <small>{% if g.usuario %}El futuro de tus finanzas, en el núcleo de la innovación{% else %}Banca Digital &amp; Soluciones Financieras{% endif %}</small></span>
+  </a>
+  {% if g.usuario %}
+  <div class="fila">
+    <small>{{ g.usuario.descripcion() }} · {{ 'Administrador' if g.usuario.es_admin else 'Usuario' }} · <span class="punto"></span>base: {{ motor }}</small>
+    <form method="post" action="{{ url_for('salir') }}"><input type="hidden" name="token" value="{{ session.token }}"><button class="linea">Cerrar sesión</button></form>
+  </div>
+  {% else %}
+  <nav><a href="/#personal">Banca Personal</a><a href="/#empresa">Banca Empresa</a><a href="/#seguridad">Seguridad</a><a href="/#nosotros">Sobre nosotros</a></nav>
+  <a class="boton" href="{{ url_for('ingresar') }}">Banca en línea</a>
+  {% endif %}
+</header>
+{% set mensajes = get_flashed_messages(with_categories=true) %}
+{% if mensajes %}<main style="padding-bottom:0">{% for categoria, mensaje in mensajes %}<div class="aviso {{ categoria }}" role="alert">{{ mensaje }}</div>{% endfor %}</main>{% endif %}
+{% block pagina %}<main>{% block contenido %}{% endblock %}</main>{% endblock %}
+
+<dialog id="confirmacion">
+  <p id="pregunta"></p>
+  <div class="fila"><button type="button" id="si">Sí, continuar</button><button type="button" class="linea" id="no">Cancelar</button></div>
+</dialog>
+<script>
+  // Ningún mensaje usa ventanas del navegador: todo se muestra dentro de la página
+  const ventana = document.getElementById("confirmacion");
+  let pendiente = null;
+  document.querySelectorAll("form[data-confirmar]").forEach(formulario =>
+    formulario.addEventListener("submit", evento => {
+      evento.preventDefault();
+      pendiente = formulario;
+      document.getElementById("pregunta").textContent = formulario.dataset.confirmar;
+      ventana.showModal();
+    }));
+  document.getElementById("si").onclick = () => pendiente.submit();
+  document.getElementById("no").onclick = () => ventana.close();
+
+  // Señala el formulario y el campo donde ocurrió el error
+  const fallo = {{ session.pop('fallo', None) | tojson }};
+  if (fallo) {
+    const formulario = [...document.querySelectorAll(`form[action="/accion/${fallo.accion}"]`)]
+      .find(f => !fallo.id || !f.elements.id || f.elements.id.value === fallo.id);
+    if (formulario) {
+      for (const [nombre, valor] of Object.entries(fallo.valores)) {
+        const campo = formulario.elements[nombre];
+        if (campo && campo.type !== "file") campo.value = valor;
+      }
+      const aviso = document.createElement("div");
+      aviso.className = "aviso error aqui";
+      aviso.textContent = "⚠ " + fallo.mensaje;
+      formulario.appendChild(aviso);
+      const campo = formulario.elements[fallo.campo];
+      if (campo) { campo.classList.add("malo"); campo.focus(); }
+      formulario.scrollIntoView({block: "center"});
+    }
+  }
+</script>
+</body>
+</html>

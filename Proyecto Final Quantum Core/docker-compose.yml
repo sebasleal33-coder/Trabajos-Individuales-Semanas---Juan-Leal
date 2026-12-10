@@ -1,0 +1,27 @@
+# Levantar:  docker compose up -d
+# Apagar:    docker compose down        (los datos se conservan)
+# Credenciales SOLO de demostración en el equipo local.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: quantum
+      POSTGRES_PASSWORD: quantum_demo
+      POSTGRES_DB: quantum_core
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quantum -d quantum_core"]
+      interval: 5s
+      retries: 10
+  adminer:                # visor web de la base: http://localhost:8080
+    image: adminer:latest
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  datos_postgres:

@@ -1,0 +1,2 @@
+flask>=3.0              # interfaz web
+psycopg[binary]>=3.1    # solo para PostgreSQL

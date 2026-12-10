@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block pagina %}
+<div class="heroe">
+  <div>
+    <span class="etiqueta">✦ NUEVA ERA FINANCIERA</span>
+    <h1>El futuro de tus finanzas,<br>en el <span>núcleo de la innovación.</span></h1>
+    <p>Un banco digital diseñado para proteger y mover tu dinero con orden, para personas y empresas.</p>
+    <p class="fila"><a class="boton" href="{{ url_for('ingresar') }}">Ingresar a mi cuenta</a><a class="boton linea" href="#nosotros">Conoce más</a></p>
+    <div class="checks"><span>✓ Cero cuota de apertura</span><span>✓ PIN cifrado</span><span>✓ Cuentas auditadas</span></div>
+  </div>
+  <img src="{{ url_for('static', filename='img/portada.jpg') }}" alt="Aplicación Quantum Core en un teléfono">
+</div>
+<div class="bloque">
+  <div class="tarjetas">
+    <div class="tarjeta" id="personal"><h2>Banca Personal</h2><p>Consulta tu saldo, guarda tus contactos y transfiere dentro de Quantum Core o hacia otros bancos.</p></div>
+    <div class="tarjeta" id="empresa"><h2>Banca Empresa</h2><p>Cuentas con NIT, facturación y una comisión proporcional del 4 por mil.</p></div>
+    <div class="tarjeta" id="seguridad"><h2>Seguridad de Núcleo</h2><p>PIN protegido, bloqueo tras tres intentos fallidos y operaciones que se completan enteras o se anulan.</p></div>
+  </div>
+</div>
+<div class="bloque" id="nosotros">
+  <h2>Sobre nosotros</h2>
+  <p>Quantum Core nació con una pregunta: cómo mover el dinero de muchas personas sin perderlo ni duplicarlo. Empezó como un programa que leía un archivo de texto y creció hasta ser una billetera digital con base de datos propia.</p>
+  <div class="tarjetas">
+    <div class="tarjeta"><h2>Misión</h2><p>Ofrecer a personas y empresas una banca digital sencilla, segura y transparente, donde cada peso se pueda rastrear.</p></div>
+    <div class="tarjeta"><h2>Visión</h2><p>Ser en 2030 el banco digital de referencia en Colombia por su confianza y su capacidad de innovar.</p></div>
+    <div class="tarjeta"><h2>Valores</h2><p>Integridad de los datos, claridad con el cliente, mejora continua y diseño pensado antes de programar.</p></div>
+  </div>
+  <div class="tarjeta"><h2>Juan Sebastián Leal Suárez</h2><p>Fundador, propietario y gerente general. Creador del aplicativo Quantum Core e impulsor de su evolución técnica.</p></div>
+</div>
+<footer>Quantum Core © 2026 · Entidad y cifras ficticias: proyecto académico de Fundamentos de Software, CEIPA.</footer>
+{% endblock %}

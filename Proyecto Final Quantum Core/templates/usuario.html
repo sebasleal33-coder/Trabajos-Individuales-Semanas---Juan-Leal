@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% macro token() %}<input type="hidden" name="token" value="{{ session.token }}">{% endmacro %}
+{% block contenido %}
+<div class="tarjetas">
+  <div class="tarjeta">Saldo disponible<b>{{ saldo|pesos }}</b></div>
+  {% if factura %}<div class="tarjeta">Facturación<b style="font-size:15px">{{ factura }}</b></div>{% endif %}
+</div>
+<div class="dos">
+  <section class="panel"><h2>Transferir a una cuenta Quantum Core</h2><form method="post" action="/accion/transferir" data-confirmar="¿Confirmas la transferencia?">{{ token() }}<input name="email" placeholder="Correo destino"><input name="monto" placeholder="Monto"><button>Enviar</button></form></section>
+  <section class="panel"><h2>Retirar</h2><form method="post" action="/accion/retirar" data-confirmar="¿Confirmas el retiro?">{{ token() }}<input name="monto" placeholder="Monto"><button>Retirar</button></form></section>
+</div>
+<section class="panel"><h2>Mis contactos · transferencia interbancaria (simulada)</h2>
+  <form method="post" action="/accion/contacto_nuevo">{{ token() }}<input name="nombre" placeholder="Nombre"><input name="apodo" placeholder="Apodo"><input name="numero" placeholder="Número de cuenta">
+    <select name="banco">{% for b in bancos %}<option>{{ b }}</option>{% endfor %}</select><button>Agregar</button></form>
+  <table><tr><th>Nombre</th><th>Banco</th><th>Cuenta</th><th>Enviar dinero</th><th>Apodo</th><th></th></tr>
+  {% for c in contactos %}<tr><td>{{ c.nombre }}</td><td>{{ c.banco }}</td><td>{{ c.numero or 'Sin número' }}</td>
+    <td><form method="post" action="/accion/enviar_contacto" data-confirmar="¿Enviar dinero a {{ c.apodo }} en {{ c.banco }}?">{{ token() }}<input type="hidden" name="id" value="{{ c.id_contacto }}"><input name="monto" size="9" placeholder="Monto"><button>Enviar</button></form></td>
+    <td><form method="post" action="/accion/contacto_editar">{{ token() }}<input type="hidden" name="id" value="{{ c.id_contacto }}"><input name="apodo" size="10" value="{{ c.apodo }}"><button class="linea">Guardar</button></form></td>
+    <td><form method="post" action="/accion/contacto_borrar" data-confirmar="¿Eliminar el contacto {{ c.apodo }}?">{{ token() }}<input type="hidden" name="id" value="{{ c.id_contacto }}"><button class="rojo">Eliminar</button></form></td></tr>{% endfor %}</table>
+</section>
+<section class="panel"><h2>Mis movimientos · <a href="/api/movimientos" target="_blank">ver en JSON</a></h2>
+  <table><tr><th>Tipo</th><th>Monto</th><th>Comisión</th><th>Detalle</th><th>Fecha</th></tr>
+  {% for m in movimientos %}<tr><td>{{ m.tipo }}</td><td>{{ m.monto|pesos }}</td><td>{{ m.comision|pesos }}</td><td>{{ m.detalle }}</td><td>{{ m.fecha }}</td></tr>{% endfor %}</table>
+</section>
+{% endblock %}
